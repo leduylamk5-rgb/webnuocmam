@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tinh Hoa Nước Mắm TH</title>
+    <style>
+        /* Đặt lại lề và phông chữ cơ bản */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; /* Ẩn thanh cuộn để giữ hiệu ứng mượt mà */
+            background-color: #f4e8df;
+        }
+        /* Container chính chứa toàn bộ trang */
+        .showcase-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            
+            /* Cài đặt hình nền */
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        /* Nút bật/tắt menu */
+        .toggle-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 20;
+            padding: 12px 24px;
+            background-color: #b07d4b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .toggle-btn:hover {
+            background-color: #906338;
+        }
+        /* Cột Menu bên trái */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: translateX(-100%); /* Ẩn hoàn toàn sang bên trái */
+            width: 25%;
+            min-width: 300px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2); 
+            backdrop-filter: blur(8px); /* Hiệu ứng kính mờ (Glassmorphism) */
+            padding: 80px 30px 50px 30px; /* Thêm padding-top để tránh đè lên nút */
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.5s ease-in-out;
+        }
+        /* Khi menu hiện ra */
+        .sidebar.show {
+            transform: translateX(0);
+        }
+        .sidebar h2 {
+            color: #5a3821;
+            margin-bottom: 40px;
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #b07d4b;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        .menu-list {
+            list-style: none;
+            opacity: 0; /* Ẩn các nút đổi sản phẩm */
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        /* Hiển thị các nút đổi sản phẩm khi sidebar đã trượt ra 100% */
+        .sidebar.show .menu-list {
+            opacity: 1;
+            transition-delay: 0.5s; /* Đợi 0.5s cho sidebar trượt xong */
+        }
+        .menu-item {
+            padding: 18px 20px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #4a4a4a;
+            border-left: 5px solid transparent;
+            font-size: 16px;
+        }
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateX(5px); /* Trượt nhẹ khi hover */
+        }
+        /* Trạng thái menu đang được chọn */
+        .menu-item.active {
+            background: #ffffff;
+            border-left-color: #b07d4b;
+            color: #b07d4b;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        /* Khu vực hiển thị sản phẩm (100%) */
+        .product-area {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden; /* Ẩn phần sản phẩm trượt ra ngoài khung */
+        }
+        /* CSS chung cho hình ảnh sản phẩm */
+        .product-img {
+            position: absolute;
+            bottom: 12%; /* Định vị để sản phẩm nằm chính xác trên bục trưng bày */
+            max-height: 75vh;
+            max-width: 100%;
+            object-fit: contain;
+            
+            /* Hiệu ứng chuyển động mượt mà */
+            transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        /* Trạng thái 1: Sản phẩm đang hiển thị ở giữa */
+        .product-img.active {
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 1;
+            z-index: 2;
+        }
+        /* Trạng thái 2: Sản phẩm mới chuẩn bị trượt vào từ bên trái */
+        .product-img.enter-left {
+            left: -30%;
+            transform: translateX(-50%);
+            opacity: 0;
+            z-index: 3;
+        }
+        /* Trạng thái 3: Sản phẩm cũ trượt ra ngoài bên phải và mờ đi */
+        .product-img.exit-right {
+            left: 130%;
+            transform: translateX(-50%);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* Đổi ảnh nền cho thiết bị di động (tỷ lệ màn hình nhỏ) */
+        @media (max-width: 768px) {
+            .showcase-container {
+                background-image: url('background2.png');
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="showcase-container">
+        
+        <button class="toggle-btn" id="toggleBtn">☰ Chọn Sản Phẩm</button>
+        
+        <div class="sidebar" id="sidebar">
+            <h2>Sản Phẩm</h2>
+            <ul class="menu-list" id="menuList">
+                <li class="menu-item active" data-index="0">Nước Mắm TH - Chai Vuông</li>
+                <li class="menu-item" data-index="1">Nước Mắm TH - Chai Tròn</li>
+            </ul>
+        </div>
+        <div class="product-area" id="productArea">
+            <img src="chaivuong.png" class="product-img active" id="currentProduct">
+        </div>
+    </div>
+    <script>
+        // JS cho nút Toggle Menu
+        const toggleBtn = document.getElementById('toggleBtn');
+        const sidebar = document.getElementById('sidebar');
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            if(sidebar.classList.contains('show')){
+                toggleBtn.innerHTML = '✕ Đóng';
+            } else {
+                toggleBtn.innerHTML = '☰ Chọn Sản Phẩm';
+            }
+        });
+        // Dữ liệu sản phẩm tương ứng với 2 nút menu
+        const products = [
+            { src: 'chaivuong.png', alt: 'Nước Mắm Chai Vuông' },
+            { src: 'chaitron.png', alt: 'Nước Mắm Chai Tròn' }
+        ];
+        let currentIndex = 0; // Sản phẩm đang hiển thị (Mặc định là 0 - Chai Vuông)
+        let isAnimating = false; // Biến kiểm tra xem có đang chạy hiệu ứng hay không để chặn click liên tục
+        const menuItems = document.querySelectorAll('.menu-item');
+        const productArea = document.getElementById('productArea');
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const targetIndex = parseInt(this.getAttribute('data-index'));
+                // Nếu click vào sản phẩm đang hiển thị hoặc đang trong quá trình chuyển động thì bỏ qua
+                if (targetIndex === currentIndex || isAnimating) return;
+                isAnimating = true;
+                // 1. Cập nhật trạng thái Menu
+                menuItems.forEach(menu => menu.classList.remove('active'));
+                this.classList.add('active');
+                // 2. Lấy thẻ ảnh hiện tại và cho nó trượt sang phải
+                const currentImg = productArea.querySelector('.product-img.active');
+                if(currentImg) {
+                    currentImg.classList.remove('active');
+                    currentImg.classList.add('exit-right');
+                    
+                    // Xóa ảnh cũ khỏi bộ nhớ sau khi hoàn thành hiệu ứng trượt (800ms)
+                    setTimeout(() => {
+                        if (currentImg.parentNode) {
+                            currentImg.parentNode.removeChild(currentImg);
+                        }
+                    }, 800);
+                }
+                // 3. Tạo thẻ ảnh mới, đặt bên trái và cho trượt vào giữa
+                const newImg = document.createElement('img');
+                newImg.src = products[targetIndex].src;
+                newImg.alt = products[targetIndex].alt;
+                newImg.className = 'product-img enter-left'; // Đặt ở vị trí chờ bên trái
+                
+                productArea.appendChild(newImg);
+                // Delay một chút xíu để trình duyệt kịp nhận thẻ mới trước khi đổi class
+                setTimeout(() => {
+                    newImg.classList.remove('enter-left');
+                    newImg.classList.add('active'); // Kích hoạt hiệu ứng trượt vào giữa
+                }, 50);
+                // Mở khóa biến hoạt ảnh sau khi xong
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 850);
+                // Cập nhật lại chỉ mục hiện tại
+                currentIndex = targetIndex;
+            });
+        });
+    </script>
+</body>
+</html>
+</html> 
