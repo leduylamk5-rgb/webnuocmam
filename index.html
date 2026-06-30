@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tinh Hoa Nước Mắm TH</title>
     <style>
+        /* Nhúng font chữ Playfair Display (hỗ trợ cả chữ thường và in nghiêng nghệ thuật) */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&display=swap');
+
         /* Đặt lại lề và phông chữ cơ bản */
         * {
             margin: 0;
@@ -73,6 +76,7 @@
             transform: translateX(0);
         }
         .sidebar h2 {
+            font-family: 'Playfair Display', serif;
             color: #5a3821;
             margin-bottom: 40px;
             font-size: 26px;
@@ -123,37 +127,171 @@
             position: relative;
             overflow: hidden; /* Ẩn phần sản phẩm trượt ra ngoài khung */
         }
-        /* CSS chung cho hình ảnh sản phẩm */
-        .product-img {
+        /* Container cho sản phẩm bao gồm hình ảnh và thông tin */
+        .product-card {
             position: absolute;
-            bottom: 12%; /* Định vị để sản phẩm nằm chính xác trên bục trưng bày */
-            max-height: 75vh;
-            max-width: 100%;
-            object-fit: contain;
-            
-            /* Hiệu ứng chuyển động mượt mà */
+            bottom: 8%; /* Điều chỉnh để có chỗ cho text dưới ảnh */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
         }
+        /* CSS chung cho hình ảnh sản phẩm */
+        .product-img {
+            max-height: 55vh;
+            max-width: 100%;
+            object-fit: contain;
+        }
         /* Trạng thái 1: Sản phẩm đang hiển thị ở giữa */
-        .product-img.active {
+        .product-card.active {
             left: 50%;
             transform: translateX(-50%);
             opacity: 1;
             z-index: 2;
         }
         /* Trạng thái 2: Sản phẩm mới chuẩn bị trượt vào từ bên trái */
-        .product-img.enter-left {
+        .product-card.enter-left {
             left: -30%;
             transform: translateX(-50%);
             opacity: 0;
             z-index: 3;
         }
         /* Trạng thái 3: Sản phẩm cũ trượt ra ngoài bên phải và mờ đi */
-        .product-img.exit-right {
+        .product-card.exit-right {
             left: 130%;
             transform: translateX(-50%);
             opacity: 0;
             z-index: 1;
+        }
+
+        /* Styling cho phần thông tin sản phẩm */
+        .product-info {
+            text-align: center;
+            margin-top: 15px;
+            color: #222222;
+            background: rgba(255, 255, 255, 0.11);
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+            min-width: 350px;
+            max-width: 90%;
+        }
+        .product-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            color: #5a3821;
+        }
+        .product-price {
+            font-size: 20px;
+            color: #0f0f0f;
+            font-weight: bold;
+            font-family: 'Playfair Display', serif;
+            font-style: italic; /* Làm nghiêng giá tiền tạo điểm nhấn */
+            margin-bottom: 15px;
+        }
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .product-actions button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .product-actions button:active {
+            transform: scale(0.95);
+        }
+        .btn-details {
+            background-color: #b07d4b;
+            color: white;
+        }
+        .btn-details:hover {
+            background-color: #906338;
+        }
+        .btn-story {
+            background-color: #5a3821;
+            color: white;
+        }
+        .btn-story:hover {
+            background-color: #402615;
+        }
+
+        /* Modal Style */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-top: 5px solid #b07d4b;
+        }
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+        .modal-content h2 {
+            font-family: 'Playfair Display', serif;
+            color: #5a3821;
+            margin-bottom: 15px;
+            font-size: 26px;
+        }
+        .modal-content p {
+            font-family: 'Playfair Display', serif;
+            font-style: italic; /* Ép phần nội dung câu chuyện/chi tiết thành chữ nghiêng nghệ thuật */
+            color: #4a4a4a;
+            line-height: 1.8;
+            font-size: 17px;
+            letter-spacing: 0.3px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s ease;
+        }
+        .close-modal:hover {
+            color: #333;
         }
 
         /* Đổi ảnh nền cho thiết bị di động (tỷ lệ màn hình nhỏ) */
@@ -177,9 +315,29 @@
             </ul>
         </div>
         <div class="product-area" id="productArea">
-            <img src="chaivuong.png" class="product-img active" id="currentProduct">
+            <div class="product-card active" id="currentProduct">
+                <img src="chaivuong.png" class="product-img" alt="Nước Mắm Chai Vuông">
+                <div class="product-info">
+                    <h3 class="product-name">Nước Mắm TH - Chai Vuông</h3>
+                    <p class="product-price">150.000 VNĐ</p>
+                    <div class="product-actions">
+                        <button class="btn-details" onclick="openModal(0, 'details')">Chi Tiết Sản Phẩm</button>
+                        <button class="btn-story" onclick="openModal(0, 'story')">Câu Chuyện Sản Phẩm</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+    
+    <!-- Modal -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">✕</button>
+            <h2 id="modalTitle">Tiêu đề</h2>
+            <p id="modalBody">Nội dung</p>
+        </div>
+    </div>
+
     <script>
         // JS cho nút Toggle Menu
         const toggleBtn = document.getElementById('toggleBtn');
@@ -194,13 +352,56 @@
         });
         // Dữ liệu sản phẩm tương ứng với 2 nút menu
         const products = [
-            { src: 'chaivuong.png', alt: 'Nước Mắm Chai Vuông' },
-            { src: 'chaitron.png', alt: 'Nước Mắm Chai Tròn' }
+            { 
+                src: 'chaivuong.png', 
+                alt: 'Nước Mắm Chai Vuông',
+                name: 'Nước Mắm TH - Chai Vuông',
+                price: '150.000 VNĐ',
+                details: 'Tuyệt tác nước mắm ủ chượp thủ công suốt 18 tháng trong thùng gỗ bời lời. Độ đạm tự nhiên cao, màu cánh gián sóng sánh cùng hương thơm dịu nhẹ, hậu vị ngọt thanh kéo dài. Thích hợp để chấm sống hoặc làm quà biếu cao cấp.',
+                story: 'Ra đời từ tâm huyết của những nghệ nhân làm mắm lâu năm, Chai Vuông đại diện cho sự chuẩn mực và kiên định với phương pháp truyền thống. Mỗi giọt mắm là sự kết tinh của nắng, gió biển và tinh hoa từ những mẻ cá cơm than tươi ngon nhất.'
+            },
+            { 
+                src: 'chaitron.png', 
+                alt: 'Nước Mắm Chai Tròn',
+                name: 'Nước Mắm TH - Chai Tròn',
+                price: '120.000 VNĐ',
+                details: 'Dòng sản phẩm nước mắm tinh cốt với hương vị đậm đà, mặn mòi hương biển. Thiết kế chai tròn dễ cầm nắm, tiện lợi cho việc nêm nếm trong gian bếp gia đình, giúp các món kho, xào thêm phần thơm ngon, đậm vị.',
+                story: 'Lấy cảm hứng từ sự tròn đầy và viên mãn của mâm cơm gia đình Việt, Chai Tròn mang thông điệp gắn kết yêu thương qua những bữa ăn. Đây là hương vị mắm quen thuộc mà bà và mẹ vẫn hay dùng để chăm chút cho tổ ấm mỗi ngày.'
+            }
         ];
         let currentIndex = 0; // Sản phẩm đang hiển thị (Mặc định là 0 - Chai Vuông)
         let isAnimating = false; // Biến kiểm tra xem có đang chạy hiệu ứng hay không để chặn click liên tục
         const menuItems = document.querySelectorAll('.menu-item');
         const productArea = document.getElementById('productArea');
+        
+        // Modal Logic
+        const infoModal = document.getElementById('infoModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const closeModal = document.getElementById('closeModal');
+
+        window.openModal = function(index, type) {
+            const product = products[index];
+            if (type === 'details') {
+                modalTitle.textContent = 'Chi Tiết Sản Phẩm';
+                modalBody.textContent = product.details;
+            } else if (type === 'story') {
+                modalTitle.textContent = 'Câu Chuyện Sản Phẩm';
+                modalBody.textContent = product.story;
+            }
+            infoModal.classList.add('show');
+        }
+
+        closeModal.addEventListener('click', () => {
+            infoModal.classList.remove('show');
+        });
+        
+        infoModal.addEventListener('click', (e) => {
+            if (e.target === infoModal) {
+                infoModal.classList.remove('show');
+            }
+        });
+
         menuItems.forEach(item => {
             item.addEventListener('click', function() {
                 const targetIndex = parseInt(this.getAttribute('data-index'));
@@ -210,30 +411,41 @@
                 // 1. Cập nhật trạng thái Menu
                 menuItems.forEach(menu => menu.classList.remove('active'));
                 this.classList.add('active');
-                // 2. Lấy thẻ ảnh hiện tại và cho nó trượt sang phải
-                const currentImg = productArea.querySelector('.product-img.active');
-                if(currentImg) {
-                    currentImg.classList.remove('active');
-                    currentImg.classList.add('exit-right');
+                
+                // 2. Lấy thẻ thẻ chứa sản phẩm hiện tại và cho nó trượt sang phải
+                const currentCard = productArea.querySelector('.product-card.active');
+                if(currentCard) {
+                    currentCard.classList.remove('active');
+                    currentCard.classList.add('exit-right');
                     
-                    // Xóa ảnh cũ khỏi bộ nhớ sau khi hoàn thành hiệu ứng trượt (800ms)
+                    // Xóa card cũ khỏi bộ nhớ sau khi hoàn thành hiệu ứng trượt (800ms)
                     setTimeout(() => {
-                        if (currentImg.parentNode) {
-                            currentImg.parentNode.removeChild(currentImg);
+                        if (currentCard.parentNode) {
+                            currentCard.parentNode.removeChild(currentCard);
                         }
                     }, 800);
                 }
-                // 3. Tạo thẻ ảnh mới, đặt bên trái và cho trượt vào giữa
-                const newImg = document.createElement('img');
-                newImg.src = products[targetIndex].src;
-                newImg.alt = products[targetIndex].alt;
-                newImg.className = 'product-img enter-left'; // Đặt ở vị trí chờ bên trái
                 
-                productArea.appendChild(newImg);
+                // 3. Tạo thẻ card mới, đặt bên trái và cho trượt vào giữa
+                const newCard = document.createElement('div');
+                newCard.className = 'product-card enter-left';
+                newCard.innerHTML = `
+                    <img src="${products[targetIndex].src}" class="product-img" alt="${products[targetIndex].alt}">
+                    <div class="product-info">
+                        <h3 class="product-name">${products[targetIndex].name}</h3>
+                        <p class="product-price">${products[targetIndex].price}</p>
+                        <div class="product-actions">
+                            <button class="btn-details" onclick="openModal(${targetIndex}, 'details')">Chi Tiết Sản Phẩm</button>
+                            <button class="btn-story" onclick="openModal(${targetIndex}, 'story')">Câu Chuyện Sản Phẩm</button>
+                        </div>
+                    </div>
+                `;
+                
+                productArea.appendChild(newCard);
                 // Delay một chút xíu để trình duyệt kịp nhận thẻ mới trước khi đổi class
                 setTimeout(() => {
-                    newImg.classList.remove('enter-left');
-                    newImg.classList.add('active'); // Kích hoạt hiệu ứng trượt vào giữa
+                    newCard.classList.remove('enter-left');
+                    newCard.classList.add('active'); // Kích hoạt hiệu ứng trượt vào giữa
                 }, 50);
                 // Mở khóa biến hoạt ảnh sau khi xong
                 setTimeout(() => {
@@ -246,4 +458,3 @@
     </script>
 </body>
 </html>
-</html> 
